@@ -1,0 +1,68 @@
+{% extends 'index.html' %}
+
+{% block title %}Debug Complaints{% endblock %}
+
+{% block body %}
+<div class="container mt-4">
+    <h2>All Complaints in Database</h2>
+    
+    <div class="row mt-4">
+        <div class="col-md-3">
+            <div class="card">
+                <div class="card-body">
+                    <h5 class="card-title">Statistics</h5>
+                    <p>Total Complaints: {{ all_complaints.count }}</p>
+                    <p>Open: {{ open_complaints.count }}</p>
+                    <p>In Progress: {{ in_progress_complaints.count }}</p>
+                    <p>Resolved: {{ resolved_complaints.count }}</p>
+                </div>
+            </div>
+        </div>
+        
+        <div class="col-md-9">
+            {% if all_complaints %}
+                <div class="table-responsive">
+                    <table class="table table-striped">
+                        <thead>
+                            <tr>
+                                <th>ID</th>
+                                <th>Customer</th>
+                                <th>Problem Type</th>
+                                <th>Status</th>
+                                <th>Created At</th>
+                                <th>Location</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for complaint in all_complaints %}
+                                <tr>
+                                    <td>{{ complaint.id }}</td>
+                                    <td>{{ complaint.cust_user.username }}</td>
+                                    <td>{{ complaint.problem_type }}</td>
+                                    <td>
+                                        <span class="badge {% if complaint.status == 'resolved' %}bg-success{% elif complaint.status == 'in_progress' %}bg-warning text-dark{% else %}bg-secondary{% endif %}">
+                                            {{ complaint.status|title }}
+                                        </span>
+                                    </td>
+                                    <td>{{ complaint.created_at|date:"F j, Y, g:i a" }}</td>
+                                    <td>
+                                        {{ complaint.city }}
+                                        {% if complaint.landmark %}
+                                            <br>
+                                            <small>{{ complaint.landmark }}</small>
+                                        {% endif %}
+                                    </td>
+                                </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            {% else %}
+                <div class="alert alert-info">
+                    No complaints found in the database.
+                </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}

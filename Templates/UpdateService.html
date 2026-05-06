@@ -1,0 +1,128 @@
+{% extends 'index.html' %}
+{% load widget_tweaks %}
+
+{% block title %}Update Service Details{% endblock %}
+
+{% block body %}
+<div class="container mt-4">
+    <div class="row justify-content-center">
+        <div class="col-md-8">
+            <div class="card shadow">
+                <div class="card-header bg-primary text-white">
+                    <h3 class="mb-0">Update Your Details</h3>
+                </div>
+                <div class="card-body">
+                    {% if form.errors %}
+                        <div class="alert alert-danger">
+                            Please correct the errors below.
+                            {{ form.errors }}
+                        </div>
+                    {% endif %}
+
+                    <form method="POST">
+                        {% csrf_token %}
+                        
+                        <!-- Service Types -->
+                        <div class="mb-4">
+                            <label class="form-label fw-bold">Services You Provide</label>
+                            <div class="service-types">
+                                {% for checkbox in form.service_type %}
+                                    <div class="form-check mb-2">
+                                        {{ checkbox.tag }}
+                                        <label class="form-check-label" for="{{ checkbox.id_for_label }}">
+                                            {{ checkbox.choice_label }}
+                                        </label>
+                                    </div>
+                                {% endfor %}
+                            </div>
+                            {% if form.service_type.errors %}
+                                <div class="text-danger">
+                                    {{ form.service_type.errors }}
+                                </div>
+                            {% endif %}
+                            <div class="form-text text-muted">
+                                Select one or more services you can provide
+                            </div>
+                        </div>
+
+                        <!-- Contact Information -->
+                        <div class="mb-4">
+                            <label class="form-label fw-bold">Contact & Location Details</label>
+                            
+                            <!-- Phone Number -->
+                            <div class="mb-3">
+                                <label for="{{ form.phone_number.id_for_label }}" class="form-label">Phone Number</label>
+                                {{ form.phone_number }}
+                                {% if form.phone_number.errors %}
+                                    <div class="text-danger">{{ form.phone_number.errors }}</div>
+                                {% endif %}
+                                <div class="form-text text-muted">{{ form.phone_number.help_text }}</div>
+                            </div>
+
+                            <!-- City and Area -->
+                            <div class="row">
+                                <div class="col-md-6 mb-3">
+                                    <label for="{{ form.city.id_for_label }}" class="form-label">City</label>
+                                    {{ form.city }}
+                                    {% if form.city.errors %}
+                                        <div class="text-danger">{{ form.city.errors }}</div>
+                                    {% endif %}
+                                    <div class="form-text text-muted">{{ form.city.help_text }}</div>
+                                </div>
+                                <div class="col-md-6 mb-3">
+                                    <label for="{{ form.area.id_for_label }}" class="form-label">Area</label>
+                                    {{ form.area }}
+                                    {% if form.area.errors %}
+                                        <div class="text-danger">{{ form.area.errors }}</div>
+                                    {% endif %}
+                                    <div class="form-text text-muted">{{ form.area.help_text }}</div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- About Services -->
+                        <div class="mb-4">
+                            <label for="{{ form.about_service.id_for_label }}" class="form-label fw-bold">About Your Services</label>
+                            {{ form.about_service|add_class:"form-control" }}
+                            {% if form.about_service.errors %}
+                                <div class="text-danger">{{ form.about_service.errors }}</div>
+                            {% endif %}
+                            <div class="form-text text-muted">Describe your services, experience, and any special skills</div>
+                        </div>
+
+                        <div class="d-grid gap-2">
+                            <button type="submit" class="btn btn-primary">
+                                <i class="fas fa-save"></i> Update Details
+                            </button>
+                            <a href="{% url 'RoadSideApp:home' %}" class="btn btn-secondary">
+                                <i class="fas fa-arrow-left"></i> Back to Home
+                            </a>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+    .service-types {
+        max-height: 300px;
+        overflow-y: auto;
+        padding: 1rem;
+        border: 1px solid #dee2e6;
+        border-radius: 0.25rem;
+    }
+    .form-check {
+        padding: 0.5rem;
+        border-radius: 0.25rem;
+        transition: background-color 0.2s;
+    }
+    .form-check:hover {
+        background-color: #f8f9fa;
+    }
+    .form-check-label {
+        margin-left: 0.5rem;
+    }
+</style>
+{% endblock %}

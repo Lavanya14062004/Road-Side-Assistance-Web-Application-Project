@@ -1,0 +1,143 @@
+{% extends 'index.html' %}
+
+{% block title %}Admin Dashboard{% endblock %}
+
+{% block body %}
+<div class="container mt-4">
+    <!-- Complaints Section -->
+    <div class="card mb-4 shadow-sm">
+        <div class="card-header bg-primary text-white">
+            <h5 class="mb-0"><i class="fas fa-clipboard-list"></i> All Complaints</h5>
+        </div>
+        <div class="card-body">
+            <div class="table-responsive">
+                <table class="table table-bordered table-hover">
+                    <thead class="table-light">
+                        <tr>
+                            <th>ID</th>
+                            <th>Date</th>
+                            <th>Customer</th>
+                            <th>Problem Type</th>
+                            <th>Location</th>
+                            <th>Status</th>
+                            <th>Service Provider</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for complaint in complaints %}
+                            <tr>
+                                <td>{{ complaint.id }}</td>
+                                <td>{{ complaint.created_at|date:"M d, Y" }}</td>
+                                <td>
+                                    <strong>{{ complaint.cust_user.username }}</strong><br>
+                                    <small>{{ complaint.phone_number }}</small>
+                                </td>
+                                <td>
+                                    <strong>{{ complaint.problem_type }}</strong><br>
+                                    <small class="text-muted">{{ complaint.description|truncatechars:50 }}</small>
+                                </td>
+                                <td>
+                                    <div>{{ complaint.area }}</div>
+                                    <small>{{ complaint.city }}</small>
+                                </td>
+                                <td>
+                                    <span class="badge {% if complaint.status == 'pending' %}bg-warning
+                                                      {% elif complaint.status == 'in_progress' %}bg-info
+                                                      {% elif complaint.status == 'completed' %}bg-success
+                                                      {% elif complaint.status == 'cancelled' %}bg-danger
+                                                      {% else %}bg-secondary{% endif %}">
+                                        {{ complaint.status|title }}
+                                    </span>
+                                </td>
+                                <td>
+                                    {% if complaint.assistance_user %}
+                                        {{ complaint.assistance_user.user.username }}
+                                    {% else %}
+                                        <span class="text-muted">Not Assigned</span>
+                                    {% endif %}
+                                </td>
+                                <td>
+                                    {% if complaint.status == 'pending' %}
+                                        {% if not complaint.assistance_user %}
+                                            <a href="{% url 'RoadSideApp:assign_assistance' complaint.id %}" 
+                                               class="btn btn-primary btn-sm">
+                                                <i class="fas fa-user-plus"></i> Assign Provider
+                                            </a>
+                                        {% else %}
+                                            <div class="text-center">
+                                                <span class="badge bg-warning">
+                                                    <i class="fas fa-clock"></i> Waiting Acceptance
+                                                </span>
+                                                <small class="d-block text-muted mt-1">
+                                                    Provider: {{ complaint.assistance_user.user.username }}
+                                                </small>
+                                            </div>
+                                        {% endif %}
+                                    {% elif complaint.status == 'in_progress' %}
+                                        <div class="text-center">
+                                            <span class="badge bg-success">
+                                                <i class="fas fa-check-circle"></i> Service Accepted
+                                            </span>
+                                            <small class="d-block text-muted mt-1">
+                                                By: {{ complaint.assistance_user.user.username }}
+                                            </small>
+                                        </div>
+                                    {% elif complaint.status == 'completed' %}
+                                        <div class="text-center">
+                                            <span class="badge bg-success">
+                                                <i class="fas fa-check-double"></i> Completed
+                                            </span>
+                                        </div>
+                                    {% elif complaint.status == 'cancelled' %}
+                                        <div class="text-center">
+                                            <span class="badge bg-danger">
+                                                <i class="fas fa-exclamation-triangle"></i> Service Cancelled
+                                            </span>
+                                            <small class="d-block text-muted mt-1">
+                                                By: {{ complaint.assistance_user.user.username }}
+                                            </small>
+                                            <a href="{% url 'RoadSideApp:assign_assistance' complaint.id %}" 
+                                               class="btn btn-primary btn-sm mt-2">
+                                                <i class="fas fa-user-plus"></i> Reassign Provider
+                                            </a>
+                                        </div>
+                                    {% elif complaint.status == 'assigned' %}
+                                        <div class="text-center">
+                                            <span class="badge bg-info">
+                                                <i class="fas fa-user-plus"></i> Assigned
+                                            </span>
+                                            <small class="d-block text-muted mt-1">
+                                                Provider: {{ complaint.assistance_user.user.username }}
+                                            </small>
+                                        </div>
+                                    {% endif %}
+                                </td>
+                            </tr>
+                        {% empty %}
+                            <tr>
+                                <td colspan="8" class="text-center">
+                                    <div class="alert alert-info mb-0">
+                                        No complaints found.
+                                    </div>
+                                </td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    
+
+<style>
+    .badge {
+        font-size: 0.85rem;
+        padding: 0.5em 0.7em;
+    }
+    .table-hover tbody tr:hover {
+        background-color: #f8f9fa;
+    }
+</style>
+{% endblock %}

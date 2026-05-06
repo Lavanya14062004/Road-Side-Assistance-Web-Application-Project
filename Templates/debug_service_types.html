@@ -1,0 +1,53 @@
+{% extends 'index.html' %}
+
+{% block title %}Debug Service Types{% endblock %}
+
+{% block body %}
+<div class="container mt-4">
+    <h2>Service Types Debug Information</h2>
+
+    <div class="card mb-4">
+        <div class="card-header">
+            <h3>Available Service Types</h3>
+        </div>
+        <div class="card-body">
+            <ul class="list-group">
+                {% for service_type in service_types %}
+                    <li class="list-group-item">{{ service_type.name }}</li>
+                {% empty %}
+                    <li class="list-group-item">No service types found</li>
+                {% endfor %}
+            </ul>
+        </div>
+    </div>
+
+    <div class="card">
+        <div class="card-header">
+            <h3>Assistance Providers and Their Services</h3>
+        </div>
+        <div class="card-body">
+            {% if providers %}
+                {% for provider in providers %}
+                    <div class="card mb-3">
+                        <div class="card-body">
+                            <h5 class="card-title">{{ provider.user.username }}</h5>
+                            <h6 class="card-subtitle mb-2 text-muted">Services:</h6>
+                            <ul class="list-group list-group-flush">
+                                {% for service in provider.service_type.all %}
+                                    <li class="list-group-item">{{ service.name }}</li>
+                                {% empty %}
+                                    <li class="list-group-item">No services assigned</li>
+                                {% endfor %}
+                            </ul>
+                        </div>
+                    </div>
+                {% endfor %}
+            {% else %}
+                <div class="alert alert-info">
+                    No assistance providers found
+                </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}

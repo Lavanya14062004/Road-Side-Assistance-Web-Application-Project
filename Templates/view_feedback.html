@@ -1,0 +1,65 @@
+{% extends 'index.html' %}
+{% load tz %}
+{% block title %}View Feedback{% endblock %}
+
+{% block body %}
+<div class="container mt-4">
+    <h2>Customer Feedback</h2>
+
+    {% if complaints %}
+        <div class="row">
+            {% for complaint in complaints %}
+                <div class="col-md-6 mb-4">
+                    <div class="card">
+                        <div class="card-body">
+                            <h5 class="card-title">Complaint #{{ complaint.id }}</h5>
+                            <h6 class="card-subtitle mb-2 text-muted">{{ complaint.problem_type }}</h6>
+                            
+                            <div class="mb-3">
+                                <strong>Customer:</strong> {{ complaint.cust_user.username }}
+                            </div>
+                            
+                            <div class="mb-3">
+                                <strong>Service Provider:</strong> 
+                                {% if complaint.assistance_user %}
+                                    {{ complaint.assistance_user.user.username }}
+                                {% else %}
+                                    Not assigned
+                                {% endif %}
+                            </div>
+                            
+                            <div class="mb-3">
+                                <strong>Location:</strong> {{ complaint.city }}
+                            </div>
+                            
+                            <div class="mb-3">
+                                <strong>Status:</strong> 
+                                <span class="badge {% if complaint.status == 'resolved' %}bg-success{% else %}bg-warning{% endif %}">
+                                    {{ complaint.status }}
+                                </span>
+                            </div>
+                            
+                            <div class="mb-3">
+                                <strong>Feedback:</strong>
+                                <p class="card-text">{{ complaint.feedback }}</p>
+                            </div>
+                            
+                            <div class="text-muted">
+                                <small>Created on: {{ complaint.created_at|localtime|date:"F j, Y, g:i a" }}</small>
+                            </div>
+
+                            <div class="text-muted">
+                                <small>Submitted on: {{ complaint.feedback_submitted_at|localtime|date:"F j, Y, g:i a" }}</small>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            {% endfor %}
+        </div>
+    {% else %}
+        <div class="alert alert-info">
+            No feedback has been submitted yet.
+        </div>
+    {% endif %}
+</div>
+{% endblock %}

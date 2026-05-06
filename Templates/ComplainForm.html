@@ -1,0 +1,13 @@
+<!-- templates/complaint_form.html -->
+{% extends 'index.html' %}
+
+{% block title %}File a Complaint{% endblock %}
+
+{% block body %}
+    <h2>File a Complaint</h2>
+    <form method="POST">
+        {% csrf_token %}
+        {{ form.as_p }}
+        <button type="submit" class="btn btn-primary">Submit Complaint</button>
+    </form>
+{% endblock %}

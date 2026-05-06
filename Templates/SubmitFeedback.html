@@ -1,0 +1,11 @@
+{% extends 'index.html' %}
+
+{% block body %}
+<h1>Submit Feedback</h1>
+<form method="POST">
+    {% csrf_token %}
+    <textarea name="feedback" rows="5" required></textarea>
+    <button type="submit">Submit Feedback</button>
+</form>
+
+{% endblock%}

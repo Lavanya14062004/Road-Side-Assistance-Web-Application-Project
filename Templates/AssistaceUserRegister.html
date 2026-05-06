@@ -1,0 +1,147 @@
+{% extends 'index.html' %}
+{% load widget_tweaks %}
+
+{% block body %}
+    <div class="container">
+        <h2 class="my-4 text-center">Register as Assistance User</h2>
+        <form method="POST">
+            {% csrf_token %}
+            
+            <!-- User Form Fields -->
+            <div class="row mb-3">
+                <div class="col-md-6">
+                    <label for="{{ user_form.username.id_for_label }}" class="form-label">Username</label>
+                    {{ user_form.username|add_class:"form-control" }}
+                </div>
+
+                <div class="col-md-6">
+                    <label for="{{ user_form.first_name.id_for_label }}" class="form-label">First Name</label>
+                    {{ user_form.first_name|add_class:"form-control" }}
+                </div>
+
+                <div class="col-md-6">
+                    <label for="{{ user_form.last_name.id_for_label }}" class="form-label">Last Name</label>
+                    {{ user_form.last_name|add_class:"form-control" }}
+                </div>
+
+                <div class="col-md-6">
+                    <label for="{{ user_form.phone_number.id_for_label }}" class="form-label">Phone Number</label>
+                    {{ user_form.phone_number|add_class:"form-control" }}
+                </div>
+            </div>
+
+            <div class="row mb-3">
+                <div class="col-md-6">
+                    <label for="{{ user_form.email.id_for_label }}" class="form-label">Email</label>
+                    {{ user_form.email|add_class:"form-control" }}
+                </div>
+                
+                <div class="col-md-6">
+                    <label for="{{ user_form.password1.id_for_label }}" class="form-label">Password</label>
+
+                    <div class="input-group">
+                        {{ user_form.password1|add_class:"form-control" }}
+
+                        <span class="input-group-text"
+                            onclick="togglePassword('id_password1', this)"
+                            style="cursor:pointer;">
+                            <i class="bi bi-eye"></i>
+                        </span>
+                    </div>
+
+                    <div class="form-text text-muted">
+                        <small>Password must contain:</small>
+                        <ul class="list-unstyled">
+                            <li><small>• At least 8 characters</small></li>
+                            <li><small>• At least one uppercase letter</small></li>
+                            <li><small>• At least one lowercase letter</small></li>
+                            <li><small>• At least one number</small></li>
+                            <li><small>• At least one special character (!@#$%^&*)</small></li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+
+            <div class="row mb-3">
+                <div class="col-md-6">
+                    <label>Confirm Password</label>
+
+                    <div class="input-group">
+                        {{ user_form.password2|add_class:"form-control" }}
+
+                        <span class="input-group-text"
+                            onclick="togglePassword('id_password2', this)"
+                            style="cursor:pointer;">
+                            <i class="bi bi-eye"></i>
+                        </span>
+                    </div>
+                </div>
+
+            <!-- Location Form Fields -->
+                <div class="col-md-6">
+                    <label for="{{ location_form.city.id_for_label }}" class="form-label">City</label>
+                    <textarea class="form-control" id="{{ location_form.city.id_for_label }}" name="{{ location_form.city.html_name }}" rows="3" placeholder="Enter your city">{{ location_form.city.value|default:'' }}</textarea>
+                </div>
+            </div>
+            <div class="row mb-3">
+                <div class="col-md-6">
+                    <label for="{{ location_form.area.id_for_label }}" class="form-label">Area</label>
+                    <textarea class="form-control" id="{{ location_form.area.id_for_label }}" name="{{ location_form.area.html_name }}" rows="3" placeholder="Enter your area">{{ location_form.area.value|default:'' }}</textarea>
+                </div>
+            
+
+            <!-- Assistance Form Fields -->
+            
+                <div class="col-md-6">
+                    <label class="form-label">Service Types</label>
+                    <div class="service-types-container border rounded p-3">
+                        {% for choice in assistance_form.service_type %}
+                            <div class="form-check">
+                                {{ choice.tag }}
+                                <label class="form-check-label" for="{{ choice.id_for_label }}">
+                                    {{ choice.choice_label }}
+                                </label>
+                            </div>
+                        {% endfor %}
+                    </div>
+                    {% if assistance_form.service_type.errors %}
+                        <div class="invalid-feedback d-block">
+                            {{ assistance_form.service_type.errors }}
+                        </div>
+                    {% endif %}
+                    <div class="form-text">{{ assistance_form.service_type.help_text }}</div>
+                </div>
+            </div>
+
+            <div class="row mb-3">
+                <div class="col-12">
+                    <label for="{{ assistance_form.about_service.id_for_label }}" class="form-label">About Your Services</label>
+                    {{ assistance_form.about_service|add_class:"form-control" }}
+                    {% if assistance_form.about_service.errors %}
+                        <div class="invalid-feedback d-block">
+                            {{ assistance_form.about_service.errors }}
+                        </div>
+                    {% endif %}
+                    <div class="form-text">{{ assistance_form.about_service.help_text }}</div>
+                </div>
+            </div>
+
+
+            <button type="submit" class="btn btn-primary w-100">Register</button>
+        </form>
+    </div>
+<script>
+function togglePassword(fieldId, el) {
+    const input = document.getElementById(fieldId);
+    const icon = el.querySelector("i");
+
+    if (input.type === "password") {
+        input.type = "text";
+        icon.classList.replace("bi-eye", "bi-eye-slash");
+    } else {
+        input.type = "password";
+        icon.classList.replace("bi-eye-slash", "bi-eye");
+    }
+}
+</script>
+{% endblock %}

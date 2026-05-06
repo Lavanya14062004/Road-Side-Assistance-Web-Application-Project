@@ -1,0 +1,115 @@
+<!-- templates/customer/view_complaints.html -->
+{% extends 'index.html' %}
+
+{% block title %}View Complaints{% endblock %}
+
+{% block body %}
+<div class="container mt-4">
+    <div class="card shadow-sm">
+        <div class="card-header bg-primary text-white">
+            <h5 class="mb-0"><i class="fas fa-clipboard-list"></i> My Assigned Complaints</h5>
+        </div>
+        <div class="card-body">
+            <div class="table-responsive">
+                <table class="table table-bordered table-hover">
+                    <thead class="table-light">
+                        <tr>
+                            <th>ID</th>
+                            <th>Date</th>
+                            <th>Customer</th>
+                            <th>Problem Type</th>
+                            <th>Location</th>
+                            <th>Status</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for complaint in complaints %}
+                            <tr>
+                                <td>{{ complaint.id }}</td>
+                                <td>{{ complaint.created_at|date:"M d, Y" }}</td>
+                                <td>
+                                    <strong>{{ complaint.cust_user.username }}</strong><br>
+                                    <small>{{ complaint.phone_number }}</small>
+                                </td>
+                                <td>
+                                    <strong>{{ complaint.problem_type }}</strong><br>
+                                    <small class="text-muted">{{ complaint.description|truncatechars:50 }}</small>
+                                </td>
+                                <td>
+                                    <div>{{ complaint.area }}</div>
+                                    <div>{{ complaint.address }}</div>
+                                    <small>{{ complaint.city }}</small>
+                                </td>
+                                <td>
+                                    <span class="badge {% if complaint.status == 'pending' %}bg-warning
+                                                      {% elif complaint.status == 'in_progress' %}bg-info
+                                                      {% elif complaint.status == 'completed' %}bg-success
+                                                      {% elif complaint.status == 'cancelled' %}bg-danger
+                                                      {% else %}bg-secondary{% endif %}">
+                                        {{ complaint.status|title }}
+                                    </span>
+                                </td>
+                                <td>
+                                    {% if complaint.status == 'pending' %}
+                                        <form method="post" class="d-flex flex-column gap-2">
+                                            {% csrf_token %}
+                                            <input type="hidden" name="complaint_id" value="{{ complaint.id }}">
+                                            <button type="submit" name="action" value="approve" 
+                                                    class="btn btn-success btn-sm">
+                                                <i class="fas fa-check"></i> Accept Service
+                                            </button>
+                                            <button type="submit" name="action" value="reject" 
+                                                    class="btn btn-danger btn-sm">
+                                                <i class="fas fa-times"></i> Cancel Service
+                                            </button>
+                                        </form>
+                                    {% elif complaint.status == 'in_progress' %}
+                                        <form method="post" class="d-flex flex-column gap-2">
+                                            {% csrf_token %}
+                                            <input type="hidden" name="complaint_id" value="{{ complaint.id }}">
+                                            <button type="submit" name="action" value="reject" 
+                                                    class="btn btn-danger btn-sm">
+                                                <i class="fas fa-times"></i> Cancel Service
+                                            </button>
+                                        </form>
+                                    {% elif complaint.status == 'completed' %}
+                                        <span class="badge bg-success">
+                                            <i class="fas fa-check-double"></i> Service Completed
+                                        </span>
+                                    {% elif complaint.status == 'cancelled' %}
+                                        <span class="badge bg-danger">
+                                            <i class="fas fa-ban"></i> Service Cancelled
+                                        </span>
+                                    {% endif %}
+                                </td>
+                            </tr>
+                        {% empty %}
+                            <tr>
+                                <td colspan="7" class="text-center">
+                                    <div class="alert alert-info mb-0">
+                                        No complaints assigned to you yet.
+                                    </div>
+                                </td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+    .badge {
+        font-size: 0.85rem;
+        padding: 0.5em 0.7em;
+    }
+    .table-hover tbody tr:hover {
+        background-color: #f8f9fa;
+    }
+    .btn-sm {
+        width: 100%;
+    }
+</style>
+{% endblock %}

@@ -1,0 +1,55 @@
+{% extends 'index.html' %}
+
+{% block title %}Fix Assistance Services{% endblock %}
+
+{% block body %}
+<div class="container mt-4">
+    <h2>Fix Assistance Services</h2>
+
+    {% if error %}
+        <div class="alert alert-danger">{{ error }}</div>
+    {% endif %}
+
+    <div class="card">
+        <div class="card-body">
+            <form method="POST">
+                {% csrf_token %}
+                <div class="mb-3">
+                    <label for="assistance_id" class="form-label">Select Assistance User</label>
+                    <select name="assistance_id" id="assistance_id" class="form-select" required>
+                        <option value="">Choose an assistance user...</option>
+                        {% for assistance in assistance_users %}
+                            <option value="{{ assistance.id }}">
+                                {{ assistance.user.username }} 
+                                {% if assistance.user.locations_set.exists %}
+                                    - {{ assistance.user.locations_set.first.city }}
+                                {% endif %}
+                            </option>
+                        {% endfor %}
+                    </select>
+                </div>
+
+                <div class="mb-3">
+                    <label class="form-label">Select Service Types</label>
+                    <div class="service-types-container border rounded p-3">
+                        {% for service in service_types %}
+                            <div class="form-check">
+                                <input type="checkbox" 
+                                       name="service_types" 
+                                       value="{{ service.id }}" 
+                                       class="form-check-input" 
+                                       id="service_{{ service.id }}">
+                                <label class="form-check-label" for="service_{{ service.id }}">
+                                    {{ service.name }}
+                                </label>
+                            </div>
+                        {% endfor %}
+                    </div>
+                </div>
+
+                <button type="submit" class="btn btn-primary">Update Services</button>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}
